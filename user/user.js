@@ -1,8 +1,4 @@
-// ═══════════════════════════════════════════════
-// USER.JS — Staff dashboard
-// ═══════════════════════════════════════════════
 
-// ─── STORAGE HELPERS ───────────────────────────
 function getUsers()      { return JSON.parse(localStorage.getItem("users"))    || []; }
 function saveUsers(u)    { localStorage.setItem("users", JSON.stringify(u)); }
 function getProducts()   { return JSON.parse(localStorage.getItem("products")) || []; }
@@ -37,7 +33,6 @@ function showToast(msg, type) {
   t._t = setTimeout(function(){ t.className = "toast"; }, 3000);
 }
 
-// ─── PAGE NAVIGATION ───────────────────────────
 var PAGES   = ["overviewPage","productPage","salesPage","suppliersPage"];
 var NAV_MAP = {
   overviewPage:"overview", productPage:"product",
@@ -76,7 +71,7 @@ function logout() {
   window.location.href = "../index.html";
 }
 
-// ─── INIT on DOM ready ─────────────────────────
+
 document.addEventListener("DOMContentLoaded", function() {
   var user = getCurrentUser();
   if (!user || user.role !== "user") {
@@ -91,7 +86,7 @@ document.addEventListener("DOMContentLoaded", function() {
   showPage("overviewPage");
 });
 
-// ─── OVERVIEW ──────────────────────────────────
+
 function loadOverview() {
   var user     = getCurrentUser();
   var products = getProducts();
@@ -141,7 +136,7 @@ function loadOverview() {
     : "<p class='empty-msg'>No products yet</p>";
 }
 
-// ─── PRODUCTS (view + sell + update qty) ───────
+
 function loadProducts() {
   var products = getProducts();
   var search   = document.getElementById("search") ? document.getElementById("search").value.toLowerCase() : "";
@@ -181,7 +176,7 @@ function loadProducts() {
   });
 }
 
-// ─── SELL ──────────────────────────────────────
+
 function sellProduct(i) {
   var products = getProducts();
   var p        = products[i];
@@ -198,7 +193,7 @@ function sellProduct(i) {
   loadProducts();
 }
 
-// ─── UPDATE QTY MODAL ──────────────────────────
+
 var qtyEditIndex = -1;
 
 function openQtyModal(i) {
@@ -226,7 +221,7 @@ function saveQty() {
   loadProducts();
 }
 
-// ─── MY SALES ──────────────────────────────────
+
 function loadSales() {
   var user    = getCurrentUser();
   var sales   = user ? (user.sales || []) : [];
@@ -253,7 +248,7 @@ function loadSales() {
   });
 }
 
-// ─── SUPPLIERS (view only) ─────────────────────
+
 function loadSuppliers() {
   var suppliers = getSuppliers();
   var list      = document.getElementById("supplierList");
