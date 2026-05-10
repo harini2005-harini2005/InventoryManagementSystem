@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Management System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ── REGISTER ─────────────────────────────── -->
+<div id="registerPage" class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">📦</div>
+    <h1>Inventory System</h1>
+    <h2>Create Account</h2>
+    <form id="form">
+      <div class="input-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username">
+        <div class="error" id="errUsername"></div>
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="text" id="email" placeholder="Enter email">
+        <div class="error" id="errEmail"></div>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Min 6 characters">
+        <div class="error" id="errPassword"></div>
+      </div>
+      <div class="input-group">
+        <label>Confirm Password</label>
+        <input type="password" id="cpassword" placeholder="Repeat password">
+        <div class="error" id="errCpassword"></div>
+      </div>
+      <div class="input-group">
+        <label>Register As</label>
+        <select id="role">
+          <option value="user">👨‍🔧 User (Staff)</option>
+          <option value="admin">👨‍💼 Admin</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary">Register</button>
+    </form>
+    <p class="auth-link">Already have an account? <span onclick="showLogin()">Login</span></p>
+  </div>
+</div>
+
+<!-- ── LOGIN ────────────────────────────────── -->
+<div id="loginPage" class="auth-page hidden">
+  <div class="auth-box">
+    <div class="auth-logo">📦</div>
+    <h1>Inventory System</h1>
+    <h2>Sign In</h2>
+    <div class="role-cards">
+      <div class="role-card">
+        <span>👨‍💼</span>
+        <strong>Admin</strong>
+        <p>Full control — add, edit, delete products &amp; manage users</p>
+      </div>
+      <div class="role-card">
+        <span>👨‍🔧</span>
+        <strong>Staff</strong>
+        <p>View products, update stock &amp; record sales</p>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Email</label>
+      <input type="text" id="loginEmail" placeholder="Enter email">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter password">
+    </div>
+    <p id="loginError" class="error"></p>
+    <button onclick="handleLogin()" class="btn-primary">Login</button>
+    <p class="auth-link">New user? <span onclick="showRegister()">Register</span></p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

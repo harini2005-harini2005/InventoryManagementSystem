@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Inventory</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ── HEADER ───────────────────────────────── -->
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">📦</span>
+    <span class="header-title">Inventory System</span>
+    <span class="role-tag admin-tag">👨‍💼 ADMIN</span>
+  </div>
+  <nav class="header-nav">
+    <span onclick="showPage('overviewPage')"  class="hnav active" id="hn-overview">📊 Overview</span>
+    <span onclick="showPage('productPage')"   class="hnav"        id="hn-product">📦 Products</span>
+    <span onclick="showPage('usersPage')"     class="hnav"        id="hn-users">👥 Users</span>
+    <span onclick="showPage('salesPage')"     class="hnav"        id="hn-sales">🧾 Sales</span>
+    <span onclick="showPage('suppliersPage')" class="hnav"        id="hn-suppliers">🏭 Suppliers</span>
+    <span onclick="showPage('reportsPage')"   class="hnav"        id="hn-reports">📈 Reports</span>
+  </nav>
+  <div class="header-right">
+    <span class="header-username" id="headerUsername">Admin</span>
+    <button onclick="logout()" class="btn-logout">Logout</button>
+  </div>
+</header>
+
+<!-- ── LAYOUT ───────────────────────────────── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebarAvatar">A</div>
+      <div>
+        <strong id="sidebarName">Admin</strong>
+        <span class="role-tag admin-tag" style="font-size:10px;">ADMIN</span>
+      </div>
+    </div>
+    <p class="sidebar-section">DASHBOARD</p>
+    <ul>
+      <li class="active" id="sn-overview"   onclick="showPage('overviewPage')">  📊 Overview</li>
+    </ul>
+    <p class="sidebar-section">MANAGEMENT</p>
+    <ul>
+      <li id="sn-product"   onclick="showPage('productPage')">  📦 Products</li>
+      <li id="sn-users"     onclick="showPage('usersPage')">    👥 Manage Users</li>
+      <li id="sn-suppliers" onclick="showPage('suppliersPage')">🏭 Suppliers</li>
+    </ul>
+    <p class="sidebar-section">ANALYTICS</p>
+    <ul>
+      <li id="sn-sales"    onclick="showPage('salesPage')">   🧾 All Sales</li>
+      <li id="sn-reports"  onclick="showPage('reportsPage')"> 📈 Reports</li>
+    </ul>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="overviewPage">
+      <div class="page-title-bar">
+        <h2>📊 Admin Overview</h2>
+        <p id="adminGreeting" class="page-sub"></p>
+      </div>
+      <div class="cards">
+        <div class="card card-blue">  <h4>Total Users</h4>    <p id="statUsers">0</p></div>
+        <div class="card card-purple"><h4>Admins</h4>          <p id="statAdmins">0</p></div>
+        <div class="card card-green"> <h4>Total Products</h4>  <p id="statProducts">0</p></div>
+        <div class="card card-orange"><h4>Total Sales</h4>     <p id="statSales">0</p></div>
+        <div class="card card-teal">  <h4>Revenue</h4>         <p id="statRevenue">₹0</p></div>
+        <div class="card card-red">   <h4>Low Stock (&lt;5)</h4><p id="statLow">0</p></div>
+      </div>
+      <div id="lowStockAlerts" style="margin-top:16px;"></div>
+      <div class="two-col" style="margin-top:20px;">
+        <div class="mini-card"><h3>Recent Registrations</h3><div id="recentUsers"></div></div>
+        <div class="mini-card"><h3>Recent Sales</h3><div id="recentSales"></div></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS (Admin: full control) -->
+    <div id="productPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>📦 Product Management</h2>
+        <p class="page-sub">Add, edit and delete products</p>
+      </div>
+      <div class="form-card">
+        <h3 id="formTitle">➕ Add New Product</h3>
+        <div class="form">
+          <input id="pname"    placeholder="Product Name *">
+          <input id="price"    type="number" placeholder="Price (₹) *">
+          <input id="quantity" type="number" placeholder="Quantity *">
+          <select id="category">
+            <option>Electronics</option><option>Clothing</option>
+            <option>Food</option><option>Furniture</option><option>Other</option>
+          </select>
+          <button onclick="addProduct()">💾 Save</button>
+          <button onclick="cancelEdit()" id="cancelBtn" class="hidden btn-red">✕ Cancel</button>
+        </div>
+      </div>
+      <div class="top-bar">
+        <input id="search" placeholder="🔍 Search products..." oninput="loadProducts()">
+        <select id="filter" onchange="loadProducts()">
+          <option value="all">All Categories</option>
+          <option>Electronics</option><option>Clothing</option>
+          <option>Food</option><option>Furniture</option><option>Other</option>
+        </select>
+      </div>
+      <ul id="list"></ul>
+    </div>
+
+    <!-- USERS (Admin only) -->
+    <div id="usersPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>👥 Manage Users</h2>
+        <p class="page-sub">View, edit, block or delete staff accounts</p>
+      </div>
+      <div class="top-bar">
+        <input id="userSearch" placeholder="🔍 Search users..." oninput="filterUsers()">
+        <select id="userRoleFilter" onchange="filterUsers()">
+          <option value="all">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+        </select>
+      </div>
+      <div id="usersList"></div>
+    </div>
+
+    <!-- SALES (Admin: all users) -->
+    <div id="salesPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>🧾 All Sales</h2>
+        <p class="page-sub">Transactions across all users</p>
+      </div>
+      <div class="sales-summary" id="salesSummary"></div>
+      <table class="sales-table">
+        <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Price</th><th>Staff</th><th>Date</th></tr></thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div id="suppliersPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>🏭 Suppliers</h2>
+        <p class="page-sub">Manage supply chain</p>
+      </div>
+      <div class="form-card">
+        <h3>➕ Add Supplier</h3>
+        <div class="form">
+          <input id="sname"    placeholder="Supplier Name *">
+          <input id="scontact" placeholder="Phone / Contact *">
+          <input id="sproduct" placeholder="Product Supplied *">
+          <select id="scategory">
+            <option>Electronics</option><option>Clothing</option>
+            <option>Food</option><option>Furniture</option><option>Other</option>
+          </select>
+          <button onclick="addSupplier()">+ Add</button>
+        </div>
+      </div>
+      <ul id="supplierList"></ul>
+    </div>
+
+    <!-- REPORTS (Admin only) -->
+    <div id="reportsPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>📈 Reports &amp; Analytics</h2>
+        <p class="page-sub">Platform-wide insights</p>
+      </div>
+      <div id="reportsContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>© 2025 Inventory Management System</span>
+  <span id="footerInfo"></span>
+  <span>Admin Panel v1.0</span>
+</footer>
+
+<script src="admin.js"></script>
+</body>
+</html>

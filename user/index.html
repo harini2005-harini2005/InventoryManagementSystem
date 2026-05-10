@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Dashboard — Inventory</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ── HEADER ───────────────────────────────── -->
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">📦</span>
+    <span class="header-title">Inventory System</span>
+    <span class="role-tag user-tag">👨‍🔧 STAFF</span>
+  </div>
+  <nav class="header-nav">
+    <span onclick="showPage('overviewPage')"  class="hnav active" id="hn-overview">📊 Overview</span>
+    <span onclick="showPage('productPage')"   class="hnav"        id="hn-product">📦 Products</span>
+    <span onclick="showPage('salesPage')"     class="hnav"        id="hn-sales">🧾 My Sales</span>
+    <span onclick="showPage('suppliersPage')" class="hnav"        id="hn-suppliers">🏭 Suppliers</span>
+  </nav>
+  <div class="header-right">
+    <span class="header-username" id="headerUsername">Staff</span>
+    <button onclick="logout()" class="btn-logout">Logout</button>
+  </div>
+</header>
+
+<!-- ── LAYOUT ───────────────────────────────── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar user-avatar-color" id="sidebarAvatar">S</div>
+      <div>
+        <strong id="sidebarName">Staff</strong>
+        <span class="role-tag user-tag" style="font-size:10px;">STAFF</span>
+      </div>
+    </div>
+    <p class="sidebar-section">MY WORK</p>
+    <ul>
+      <li class="active" id="sn-overview"   onclick="showPage('overviewPage')">  📊 Overview</li>
+      <li id="sn-product"   onclick="showPage('productPage')">  📦 Products</li>
+      <li id="sn-sales"     onclick="showPage('salesPage')">    🧾 My Sales</li>
+      <li id="sn-suppliers" onclick="showPage('suppliersPage')">🏭 Suppliers</li>
+    </ul>
+    <div class="sidebar-notice">
+      <p>⚠️ You can view &amp; update stock.<br>Contact admin to add/delete products.</p>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="overviewPage">
+      <div class="page-title-bar">
+        <h2>📊 My Overview</h2>
+        <p id="userGreeting" class="page-sub"></p>
+      </div>
+      <div class="cards">
+        <div class="card card-blue">  <h4>Products</h4>      <p id="statProducts">0</p></div>
+        <div class="card card-green"> <h4>Stock Value</h4>   <p id="statValue">₹0</p></div>
+        <div class="card card-orange"><h4>My Sales</h4>      <p id="statSales">0</p></div>
+        <div class="card card-teal">  <h4>Revenue</h4>       <p id="statRevenue">₹0</p></div>
+        <div class="card card-red">   <h4>Low Stock</h4>     <p id="statLow">0</p></div>
+        <div class="card card-purple"><h4>Categories</h4>    <p id="statCats">0</p></div>
+      </div>
+      <div id="lowStockAlerts" style="margin-top:16px;"></div>
+      <div class="two-col" style="margin-top:20px;">
+        <div class="mini-card"><h3>Recent Sales</h3><div id="recentSales"></div></div>
+        <div class="mini-card"><h3>Top Products</h3><div id="topProducts"></div></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS (User: view + update qty + sell only) -->
+    <div id="productPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>📦 Products</h2>
+        <p class="page-sub">View products, update stock &amp; record sales</p>
+      </div>
+      <div class="info-banner">
+        ℹ️ As staff, you can <strong>view products</strong>, <strong>update quantity</strong> and <strong>record sales</strong>. Contact admin to add or delete products.
+      </div>
+      <div class="top-bar">
+        <input id="search" placeholder="🔍 Search products..." oninput="loadProducts()">
+        <select id="filter" onchange="loadProducts()">
+          <option value="all">All Categories</option>
+          <option>Electronics</option><option>Clothing</option>
+          <option>Food</option><option>Furniture</option><option>Other</option>
+        </select>
+      </div>
+      <ul id="list"></ul>
+    </div>
+
+    <!-- SALES (User: own sales only) -->
+    <div id="salesPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>🧾 My Sales</h2>
+        <p class="page-sub">Your recorded transactions</p>
+      </div>
+      <div class="sales-summary" id="salesSummary"></div>
+      <table class="sales-table">
+        <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Price</th><th>Date</th></tr></thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </div>
+
+    <!-- SUPPLIERS (User: view only) -->
+    <div id="suppliersPage" class="hidden">
+      <div class="page-title-bar">
+        <h2>🏭 Suppliers</h2>
+        <p class="page-sub">View supplier information</p>
+      </div>
+      <div class="info-banner">ℹ️ Supplier management is handled by admin. You can view supplier details here.</div>
+      <ul id="supplierList"></ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>© 2025 Inventory Management System</span>
+  <span id="footerInfo"></span>
+  <span>Staff Panel v1.0</span>
+</footer>
+
+<!-- UPDATE QTY MODAL -->
+<div id="qtyModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3>🔢 Update Stock Quantity</h3>
+    <p id="qtyProductName" style="color:#666;margin-bottom:12px;"></p>
+    <div class="input-group">
+      <label>New Quantity</label>
+      <input type="number" id="qtyInput" placeholder="Enter new quantity" min="0">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button onclick="saveQty()" class="btn-primary" style="flex:1;">✅ Update</button>
+      <button onclick="closeQtyModal()" class="btn-red" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="user.js"></script>
+</body>
+</html>
